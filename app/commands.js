@@ -206,28 +206,30 @@ function windowsLaunch(text) {
   const request = clean
     .replace(/\s+/g, " ")
     .replace(
-      /^(?:(?:ab|bhai|please|zara|mujhe|mere liye|अब|भाई|ज़रा|मुझे|प्लीज)[, ]+)+/u,
+      /^(?:(?:ab|ekhon|bhai|dada|please|zara|ektu|mujhe|mere liye|amar jonno|अब|भाई|ज़रा|मुझे|प्लीज|এখন|দাদা|একটু|প্লিজ)[, ]+)+/u,
       "",
     )
     .replace(
-      /^(?:mere |apne |मेरे |अपने )?(?:system|computer|laptop|pc|सिस्टम|कंप्यूटर|लैपटॉप) (?:mein|me|pe|par|में|पर) /u,
+      /^(?:mere |apne |amar |मेरे |अपने |আমার )?(?:system|computer|laptop|pc|सिस्टम|कंप्यूटर|लैपटॉप|কম্পিউটার|ল্যাপটপ)(?: (?:mein|me|pe|par|e|te|में|पर|এ|তে)|ে) /u,
       "",
     )
     .replace(/,? please$/, "");
   const app =
-    /^(.+?) (?:ko |को )?(?:kholo|khol ?(?:lo|do|de|dena|dijiye)|(?:open|start|launch) (?:karo|kar ?(?:do|de|lo|dena))|खोलो|खोल ?(?:दो|दे|लो|दीजिए)|खोलिए|ओपन (?:करो|कर ?(?:दो|दे|लो)))$/u.exec(
+    /^(.+?) (?:ko |ke |को |কে )?(?:kholo|khol ?(?:lo|do|de|dena|dijiye)|khulun|khule (?:dao|din)|(?:open|start|launch) (?:karo|kar ?(?:do|de|lo|dena)|koro|korun|kore (?:dao|din))|खोलो|खोल ?(?:दो|दे|लो|दीजिए)|खोलिए|ओपन (?:करो|कर ?(?:दो|दे|लो))|খোলো|খুলুন|খুলে (?:দাও|দিন)|ওপেন (?:করো|করুন|করে (?:দাও|দিন)))$/u.exec(
       request,
     );
   if (app)
     return (
       "open " +
       app[1]
-        .replace(/ ऐप$/u, "")
-        .replace(/^(?:google chrome|(?:गूगल )?क्रोम)$/u, "chrome")
-        .replace(/^कैलकुलेटर$/u, "calculator")
+        .replace(/ (?:ऐप|অ্যাপ)$/u, "")
+        .replace(/^(?:google chrome|(?:गूगल )?क्रोम|(?:গুগল )?ক্রোম)$/u, "chrome")
+        .replace(/^(?:कैलकुलेटर|ক্যালকুলেটর)$/u, "calculator")
+        .replace(/^নোটপ্যাড$/u, "notepad")
+        .replace(/^সেটিংস$/u, "settings")
     );
   const start =
-    /^(?:open|start|launch|खोलो|ओपन करो) (.+?)(?: on my (?:pc|computer|system|laptop))?$/u.exec(
+    /^(?:open|start|launch|खोलो|ओपन करो|খোলো|খুলুন|ওপেন করো) (.+?)(?: on my (?:pc|computer|system|laptop))?$/u.exec(
       request,
     );
   if (start) return "open " + start[1];
@@ -257,24 +259,24 @@ function local(input, language, platform = process.platform) {
     if (tab) return tab;
   }
   if (
-    /^(?:save (?:a |the )?screenshot here|screenshot (?:yahan|yaha|idhar) (?:pe |par )?save (?:karo|kar do|kar de))$/.test(
+    /^(?:save (?:a |the )?screenshot here|screenshot (?:yahan|yaha|idhar|ekhane) (?:pe |par )?save (?:karo|kar do|kar de|koro|kore dao|korun))$/.test(
       text,
     )
   )
     return { action: "save_screenshot", text: "choose" };
   const folder =
-    /^(?:save (?:a |the )?screenshot (?:to|in|on) (?:my )?|screenshot (?:leke |le kar |lekar )?)(desktop|downloads|pictures|documents)(?: (?:mein|me|pe|par) save (?:kar do|karo|kar de))?$/.exec(
+    /^(?:save (?:a |the )?screenshot (?:to|in|on) (?:my )?|screenshot (?:leke |le kar |lekar |niye )?)(desktop|downloads|pictures|documents)(?: (?:mein|me|pe|par|e|te) save (?:kar do|karo|kar de|koro|kore dao|korun))?$/.exec(
       text,
     );
   if (folder) return { action: "save_screenshot", text: folder[1] };
   if (
-    /^(?:choose a file|select (?:a |this )?file|(?:is |ye |yeh )?file (?:ko )?(?:yahan |yaha )?(?:select|choose) (?:karo|kar lo|kar le|kar do))$/.test(
+    /^(?:choose a file|select (?:a |this )?file|(?:is |ye |yeh |ei )?file(?:ta)? (?:ko )?(?:yahan |yaha |ekhane )?(?:select|choose) (?:karo|kar lo|kar le|kar do|koro|kore nao|korun))$/.test(
       text,
     )
   )
     return { action: "select_file" };
   if (
-    /^(?:attach (?:the |this )?(?:file|screenshot)|(?:file|screenshot) attach (?:karo|kar do))$/.test(
+    /^(?:attach (?:the |this )?(?:file|screenshot)|(?:file|screenshot) attach (?:karo|kar do|koro|kore dao|korun))$/.test(
       text,
     )
   )
@@ -284,7 +286,7 @@ function local(input, language, platform = process.platform) {
     if (windowStep) return windowStep;
   }
   if (
-    /^(?:save (?:a |the )?screenshot|take (?:a )?screenshot and save it|screenshot (?:le(?: lo)?(?: aur)? )?save (?:karo|kar do|kar de)|screenshot (?:lo|le lo|le)|स्क्रीनशॉट (?:ले लो|लो|सेव करो))$/u.test(
+    /^(?:save (?:a |the )?screenshot|take (?:a )?screenshot and save it|screenshot (?:le(?: lo)?(?: aur)? |niye )?save (?:karo|kar do|kar de|koro|kore dao|korun)|screenshot (?:lo|le lo|le|nao|nin|tolo|tolun)|स्क्रीनशॉट (?:ले लो|लो|सेव करो)|স্ক্রিনশট (?:নাও|নিন|তোলো|সেভ করো|সেভ করুন))$/u.test(
       text,
     )
   )
@@ -331,7 +333,7 @@ function local(input, language, platform = process.platform) {
 function correctedLaunch(input, language, platform = process.platform) {
   const pair = input
     .trim()
-    .split(/[,.\s…।]+(?:no|nahi|nahin|नहीं|नही)[,.\s…।]+/iu);
+    .split(/[,.\s…।]+(?:no|nahi|nahin|नहीं|नही|না)[,.\s…।]+/iu);
   if (
     pair.length !== 2 ||
     local(pair[0], language, platform)?.action !== "open"
@@ -342,11 +344,12 @@ function correctedLaunch(input, language, platform = process.platform) {
     : input;
 }
 function declinedAction(input) {
-  const words = spoken(input).replace(/^(?:jiwa|bhai|please)[, ]+/, "");
-  if (/^(?:type|likho|लिखो|write|dictate)\s/i.test(words)) return false;
+  const words = spoken(input).replace(/^(?:jiwa|bhai|dada|please)[, ]+/, "");
+  if (/^(?:type|likho|lekho|likhun|लिखो|লেখো|লিখুন|write|dictate)\s/i.test(words))
+    return false;
   // Inspect the whole request before splitting. Quoted dictation is data.
   const clauses = words.split(
-    /(?:^|[,; ]+)(?:type|likho|लिखो|write|dictate)\s/iu,
+    /(?:^|[,; ]+)(?:type|likho|lekho|likhun|लिखो|লেখো|লিখুন|write|dictate)\s/iu,
   )[0];
   if (
     /(?:^|[\s,;])(?:don['’]?t|do not|never|not|mat|nahi|nahin|मत|नहीं)\s+(?:open|launch|start|close|click|hover|play|pause|mute|unmute|reload|refresh|scroll|send|share|post|pay|buy|publish|attach|schedule|remember|research|resume|run|arrange|delete|search|minimi[sz]e|move|split|tile|turn|activate|enable|disable|kholo|khol|kholna|karo|kar|chalao|lagao|bhejo|खोलो|करो|भेजो|खोलना|चलाओ|क्लिक|स्क्रॉल|म्यूट|रीलोड|रिफ्रेश)(?:\s|$)/iu.test(
@@ -360,6 +363,9 @@ function declinedAction(input) {
     ) ||
     /(?:^|\s)(?:mat|मत) (?:kholo|khol|karo|kar|click|bhejo|lagao|laga|rakho|scroll|खोलो|खोल|करो|कर|भेजो|क्लिक|लगाओ|लगा|रखो)(?:\s|[।.!?]|$)/iu.test(
       words,
+    ) ||
+    /(?:^|\s)(?:kholo|khulun|khulbe|khulben|khulio|koro|korbe|korben|koris|korish|pathio|pathabe|pathaben|chalio|chalabe|খোলো|খুলো|খুলুন|খুলবে|খুলবেন|করো|করুন|করবে|করবেন|পাঠিও|পাঠাবে|পাঠাবেন|চালিও|চালাবে)\s*(?:na|না)(?:\s|[।.!?]|$)/iu.test(
+      clauses,
     )
   );
 }
@@ -409,7 +415,7 @@ class LocalCommands {
     if (
       previous &&
       this.now() - previous.at < 15000 &&
-      /^(?:scroll (?:again|once more|one more time)|(?:ek baar aur|phir se|fir se|एक बार और|फिर से) (?:scroll|स्क्रॉल)(?: karo| kar do| करो| कर दो)?)$/u.test(
+      /^(?:scroll (?:again|once more|one more time)|(?:ek baar aur|phir se|fir se|ar ekbar|abar|एक बार और|फिर से|আবার|আর একবার) (?:scroll|स्क्रॉल|স্ক্রল)(?: karo| kar do| koro| korun| करो| कर दो| করো| করুন)?)$/u.test(
         spoken(input).replace(/।$/u, ""),
       )
     )
@@ -417,7 +423,7 @@ class LocalCommands {
     if (
       previous &&
       this.now() - previous.at < 15000 &&
-      (/^(?:a little more|a bit more|scroll a little more|thoda aur|thoda sa aur|aur thoda|थोड़ा और|थोड़ा और)$/u.test(
+      (/^(?:a little more|a bit more|scroll a little more|thoda aur|thoda sa aur|aur thoda|aro ektu|ektu aro|थोड़ा और|थोड़ा और|আরো একটু|আরও একটু|একটু আরও)$/u.test(
         spoken(input),
       ) ||
         (chineseCommands(language) &&

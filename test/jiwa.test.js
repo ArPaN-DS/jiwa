@@ -160,3 +160,96 @@ test("Windows dictation runs only on Windows, and Mac voice goes to the bar", ()
   assert.equal(dictationFor("dictate", false, "darwin"), "unavailable");
   assert.equal(dictationFor("send", false, "win32"), "");
 });
+
+test("Bengali and Banglish shortcuts, search, chaining, and refusals", () => {
+  const { splitCommand, followUp } = require("../app/jiwa-commands");
+  const {
+    declinedAction,
+    correctedLaunch,
+    LocalCommands,
+  } = require("../app/commands");
+
+  for (const [phrase, action, text] of [
+    ["Notepad khule dao", "open", "notepad"],
+    ["নোটপ্যাড খোলো", "open", "notepad"],
+    ["Chrome open koro", "open", "chrome"],
+    ["গুগল ক্রোম খুলুন", "open", "chrome"],
+    ["ক্যালকুলেটর খোলো", "open", "calculator"],
+    ["Jiwa, lekho Nomoshkar", "type", "Nomoshkar"],
+    ["লেখো নমস্কার", "type", "নমস্কার"],
+    ["porer tab", "press", "ctrl+tab"],
+    ["আগের ট্যাব", "press", "ctrl+shift+tab"],
+    ["notun tab", "press", "primary+t"],
+    ["নতুন ট্যাব", "press", "primary+t"],
+    ["screenshot nao", "save_screenshot", undefined],
+    ["স্ক্রিনশট নাও", "save_screenshot", undefined],
+    ["screenshot desktop e save koro", "save_screenshot", "desktop"],
+  ]) {
+    const step = local(phrase, "auto", "win32");
+    assert.equal(step?.action, action, phrase);
+    assert.equal(step?.text, text, phrase);
+  }
+
+  assert.equal(local("niche koro").dy, 600);
+  assert.equal(local("উপরে করো").dy, -600);
+  assert.equal(translateCommand("numbers dekhao"), "show numbers");
+  assert.equal(translateCommand("নম্বর দেখাও"), "show numbers");
+  assert.equal(translateCommand("4 e click koro"), "click 4");
+  assert.equal(translateCommand("ডেস্কটপ দেখাও", "win32"), "press meta+d");
+  assert.equal(
+    translateCommand("সব উইন্ডো মিনিমাইজ করো", "win32"),
+    "press meta+d",
+  );
+
+  assert.equal(search("YouTube khule dao"), "https://www.youtube.com/");
+  assert.equal(search("ইউটিউব খোলো"), "https://www.youtube.com/");
+  assert.equal(
+    search("YouTube e lofi music search koro"),
+    "https://www.youtube.com/results?search_query=lofi%20music",
+  );
+  assert.equal(
+    search("YouTube khule lofi music chalao"),
+    "https://www.youtube.com/results?search_query=lofi%20music",
+  );
+  assert.equal(
+    search("okhane jazz search koro", "youtube"),
+    "https://www.youtube.com/results?search_query=jazz",
+  );
+  assert.equal(
+    search("YouTube kholo ar yashudeveloper er channel kholo"),
+    "https://www.youtube.com/results?search_query=yashudeveloper&sp=EgIQAg%253D%253D",
+  );
+
+  assert.deepEqual(splitCommand("Notepad khule hello lekho"), [
+    "Notepad kholo",
+    "hello lekho",
+  ]);
+  assert.deepEqual(splitCommand("Chrome kholo tarpor YouTube kholo"), [
+    "Chrome kholo",
+    "YouTube kholo",
+  ]);
+  assert.deepEqual(splitCommand("lekho hello ar bye"), ["lekho hello ar bye"]);
+  assert.equal(followUp.exec("tarpor save koro")[1], "save koro");
+  assert.equal(followUp.exec("তারপর সেভ করো")[1], "সেভ করো");
+
+  assert.equal(
+    correctedLaunch("Notepad kholo, না Chrome kholo", "auto", "win32"),
+    "Chrome kholo",
+  );
+  for (const phrase of [
+    "Notepad kholo na",
+    "Chrome khulbe na",
+    "নোটপ্যাড খুলো না",
+    "ক্রোম ওপেন করো না",
+  ]) {
+    assert.equal(declinedAction(phrase), true, phrase);
+    assert.equal(local(phrase), undefined, phrase);
+  }
+  assert.equal(declinedAction("lekho Notepad kholo na"), false);
+
+  const lc = new LocalCommands(() => 1000);
+  lc.completed(lc.match("niche koro"));
+  assert.equal(lc.peek("aro ektu").dy, 200);
+  assert.equal(lc.peek("আরও একটু").dy, 200);
+  assert.equal(lc.peek("আবার স্ক্রল করো").dy, 600);
+});
