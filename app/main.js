@@ -196,6 +196,7 @@ const { scope: requestScope } = require("./intent");
 const { decide, blocked } = require("./controls/policy");
 const { closeLabelWorker } = require("./pointing");
 const { romanize } = require("./hinglish");
+const { romanize: romanizeBengali } = require("./banglish");
 const { isWorkflow, managesWorkflows, workflow } = require("./workflows");
 const {
   approve,
@@ -3368,9 +3369,13 @@ async function recoverChange(
 }
 const handsFree =
   "Hands-free mode. Carry out the user's requested steps without routine approval questions or narration. If a step fails, inspect the new screenshot and try a different visible control when safe. Never guess another app, site, file or window. If the goal is ambiguous, a required detail is missing or you remain blocked, ask one short question that will let you continue. Stop at once when the user says stop, presses Esc or takes over the mouse or keyboard.";
-// Hinglish is shown in Latin letters, even when speech comes back in Devanagari.
-const latin = (text) =>
-  languageCode(config.language) === "hi-Latn" ? romanize(text) : text;
+// Hinglish and Banglish are shown in Latin letters, even when speech comes back in Indic scripts.
+const latin = (text) => {
+  const id = languageCode(config.language);
+  if (id === "hi-Latn") return romanize(text);
+  if (id === "bn-Latn") return romanizeBengali(text);
+  return text;
+};
 // The model ChatGPT picked when nobody chose one.
 let chosen = "";
 function configured() {
